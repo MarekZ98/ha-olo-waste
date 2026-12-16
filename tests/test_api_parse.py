@@ -38,13 +38,11 @@ def test_parse_pickup_rows_fixture() -> None:
 def test_parse_pickup_rows_skips_rows_without_type_or_frequency() -> None:
     raw = {
         "data": {
-            "pickupDays": {
-                "data": [
-                    {"attributes": {"wasteType": None, "frequency": "[1,1]", "frequencySeason": None}},
-                    {"attributes": {"wasteType": "Plast", "frequency": None, "frequencySeason": None}},
-                    {"attributes": {"wasteType": "Plast", "frequency": "[2,2]", "frequencySeason": None}},
-                ]
-            }
+            "pickupDays": [
+                {"wasteType": None, "frequency": "[1,1]", "frequencySeason": None},
+                {"wasteType": "Plast", "frequency": None, "frequencySeason": None},
+                {"wasteType": "Plast", "frequency": "[2,2]", "frequencySeason": None},
+            ]
         }
     }
     assert parse_pickup_rows(raw) == [PickupRow("Plast", "[2,2]", None)]
@@ -56,8 +54,8 @@ def test_parse_pickup_rows_skips_rows_without_type_or_frequency() -> None:
         ({"errors": [{"message": "boom"}]}, "boom"),
         ({"data": None}, "no data"),
         ({}, "no data"),
-        ({"data": {"pickupDays": {"data": "nope"}}}, "unexpected"),
-        ({"data": {"pickupDays": {"data": [{"attributes": {"wasteType": 1, "frequency": "[1]"}}]}}}, "unexpected"),
+        ({"data": {"pickupDays": "nope"}}, "unexpected"),
+        ({"data": {"pickupDays": [{"wasteType": 1, "frequency": "[1]"}]}}, "unexpected"),
         ([], "unexpected"),
     ],
 )

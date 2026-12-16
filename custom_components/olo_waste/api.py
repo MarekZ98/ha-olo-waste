@@ -15,7 +15,7 @@ SEARCH_LIMIT = 10
 
 PICKUP_DAYS_QUERY = (
     "query PickupDaysByAddress($address: String!) { pickupDays(filters: {address: {eq: $address}}) "
-    "{ data { id attributes { registrationNumber address containerVolume frequency wasteType frequencySeason } } } }"
+    "{ documentId registrationNumber address containerVolume frequency wasteType frequencySeason } }"
 )
 
 
@@ -66,18 +66,16 @@ def parse_pickup_rows(raw: object) -> list[PickupRow]:
     data = raw.get("data")
     if data is None:
         raise OloApiError("OLO pickup days: no data")
-    pickup_days = data.get("pickupDays") if isinstance(data, dict) else None
-    items = pickup_days.get("data") if isinstance(pickup_days, dict) else None
+    items = data.get("pickupDays") if isinstance(data, dict) else None
     if not isinstance(items, list):
         raise OloApiError("OLO pickup days: unexpected response")
     rows: list[PickupRow] = []
     for item in items:
-        attributes = item.get("attributes") if isinstance(item, dict) else None
-        if not isinstance(attributes, dict):
+        if not isinstance(item, dict):
             raise OloApiError("OLO pickup days: unexpected response")
-        waste_type = attributes.get("wasteType")
-        frequency = attributes.get("frequency")
-        season = attributes.get("frequencySeason")
+        waste_type = item.get("wasteType")
+        frequency = item.get("frequency")
+        season = item.get("frequencySeason")
         for value in (waste_type, frequency, season):
             if value is not None and not isinstance(value, str):
                 raise OloApiError("OLO pickup days: unexpected response")
